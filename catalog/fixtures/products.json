@@ -16,7 +16,7 @@
     "model": "catalog.product",
     "pk": 2,
     "fields": {
-      "name": "MacBook Pro 16",
+      "name": "MacBook Pro 26",
       "description": "Мощный ноутбук для профессионалов",
       "image": "",
       "category": 1,

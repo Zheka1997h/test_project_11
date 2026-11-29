@@ -1,24 +1,85 @@
-{% extends 'catalog/base.html' %}
-
-{% block title %}{{ product.name }} - Магазин{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
 
 {% block content %}
-<div class="container">
-    <a href="{% url 'catalog:home' %}" class="back-link">← Вернуться к списку товаров</a>
+<a href="{% url 'catalog:product_list' %}" class="btn btn-link mb-3">
+    <i class="bi bi-arrow-left"></i> Назад к каталогу
+</a>
 
-    <div class="product-detail">
+<div class="row">
+    <div class="col-md-6">
         {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-detail-image">
+            <img src="{{ product.image.url }}" class="img-fluid rounded shadow"
+                 alt="{{ product.name }}"
+                 style="max-height: 450px; width: 100%; object-fit: cover;">
         {% else %}
-            <div class="product-image-placeholder">Нет изображения</div>
+            <div class="bg-secondary bg-opacity-10 rounded d-flex align-items-center justify-content-center"
+                 style="height: 400px;">
+                <i class="bi bi-image" style="font-size: 5rem; color: #94a3b8;"></i>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-6">
+        <h1 class="mb-3">{{ product.name }}</h1>
+
+        {% if not product.is_published %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> Этот продукт ещё не опубликован
+            </div>
         {% endif %}
 
-        <h1>{{ product.name }}</h1>
-        <p class="product-category">Категория: {{ product.category.name }}</p>
-        <p class="product-description">{{ product.description }}</p>
-        <p class="product-price">Цена: {{ product.price }} ₽</p>
-        <p class="product-date">Добавлен: {{ product.created_at|date:"d.m.Y" }}</p>
-        <p class="product-date">Обновлён: {{ product.updated_at|date:"d.m.Y" }}</p>
+        <div class="card mb-3">
+            <div class="card-body">
+                <p class="fs-5">{{ product.description|linebreaks }}</p>
+                <hr>
+                <p class="mb-2">
+                    <strong>Категория:</strong>
+                    <a href="{% url 'catalog:product_by_category' product.category.pk %}" class="text-decoration-none">
+                        <span class="badge bg-info text-dark">{{ product.category.name }}</span>
+                    </a>
+                </p>
+                <p class="mb-2">
+                    <strong>Цена:</strong>
+                    <span class="price">{{ product.price }} ₽</span>
+                </p>
+                <p class="mb-2">
+                    <i class="bi bi-eye"></i>
+                    <strong>Просмотры:</strong> {{ product.view_count }}
+                </p>
+                <p class="mb-2">
+                    <i class="bi bi-person"></i>
+                    <strong>Владелец:</strong> {{ product.owner.username|default:"—" }}
+                </p>
+                <p class="text-muted small mb-0">
+                    Добавлен: {{ product.created_at|date:"d.m.Y H:i" }}
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            {% if can_edit %}
+                <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+            {% endif %}
+
+            {% if can_delete %}
+                <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Удалить
+                </a>
+            {% endif %}
+
+            {% if can_unpublish and product.is_published %}
+                <form method="post" action="{% url 'catalog:product_unpublish' product.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary"
+                            onclick="return confirm('Отменить публикацию?')">
+                        <i class="bi bi-eye-slash"></i> Отменить публикацию
+                    </button>
+                </form>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock %}
