@@ -1,45 +1,54 @@
-{% extends 'catalog/base.html' %}
-
-{% block title %}Главная - Магазин{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Главная - WebShop{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Каталог товаров</h1>
-
-    {% if products %}
-        <div class="products-grid">
-            {% for product in products %}
-                <div class="product-card">
-                    <a href="{% url 'catalog:product_detail' product.pk %}">
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
-                        {% else %}
-                            <div class="product-image-placeholder">Нет изображения</div>
-                        {% endif %}
-
-                        <h2>{{ product.name }}</h2>
-                        <p class="product-description">{{ product.description|truncatechars:100 }}</p>
-                        <p class="product-category">Категория: {{ product.category.name }}</p>
-                        <p class="product-price">Цена: {{ product.price }} ₽</p>
-                    </a>
-                </div>
-            {% endfor %}
-        </div>
-
-        {# Пагинация (доп. задание) #}
-        <div class="pagination">
-            {% if products.has_previous %}
-                <a href="?page={{ products.previous_page_number }}">← Назад</a>
-            {% endif %}
-
-            <span>Страница {{ products.number }} из {{ products.paginator.num_pages }}</span>
-
-            {% if products.has_next %}
-                <a href="?page={{ products.next_page_number }}">Вперёд →</a>
-            {% endif %}
-        </div>
-    {% else %}
-        <p class="no-products">Продукты пока не добавлены.</p>
-    {% endif %}
+<div class="page-header">
+    <h1><i class="bi bi-shop"></i> Добро пожаловать в WebShop!</h1>
+    <p class="mb-0 opacity-75">Лучшие товары по выгодным ценам</p>
 </div>
+
+<h3 class="mb-4"><i class="bi bi-stars"></i> Последние 5 продуктов</h3>
+
+{% if products %}
+    <div class="row">
+        {% for product in products %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top"
+                             alt="{{ product.name }}"
+                             style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center"
+                             style="height: 200px;">
+                            <i class="bi bi-image" style="font-size: 3rem; color: #94a3b8;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small">
+                            {{ product.description|truncatewords:15 }}
+                        </p>
+                        <p class="mb-1">
+                            <span class="badge bg-info text-dark">{{ product.category.name }}</span>
+                        </p>
+                        <p class="price mb-0">{{ product.price }} ₽</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <a href="{% url 'catalog:product_detail' product.pk %}"
+                           class="btn btn-primary w-100">
+                            <i class="bi bi-eye"></i> Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+        <h4 class="mt-3">Пока нет продуктов</h4>
+        <p class="mb-0">Загрузите фикстуры или добавьте товары через админку.</p>
+    </div>
+{% endif %}
 {% endblock %}

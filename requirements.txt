@@ -109,3 +109,8 @@ Django==6.1.1
 psycopg2-binary==2.9.10
 psycopg[binary]==3.2.13
 Pillow==11.0.0
+Django>=4.2
+django-redis>=5.4.0
+redis>=5.0.0
+python-dotenv
+Pillow
